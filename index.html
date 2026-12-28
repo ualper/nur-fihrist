@@ -87,6 +87,18 @@ ul.agac{list-style:none;margin:0;padding:0}
 .konu .nokta{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .sf{text-align:right;font:500 16px var(--f-ui);font-variant-numeric:tabular-nums;color:var(--fg)}
 .sonuc{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.im-bas{font:600 13px var(--f-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.im-bas small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.im-d{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 10px;padding:0 12px}
+.im-d summary{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:11px 0;cursor:pointer;font:600 15px/1.3 var(--f-title)}
+.im-d summary small{font:400 12px var(--f-ui);color:var(--muted);flex:none}
+.im-g{border-top:1px solid var(--line);padding:9px 0}
+.im-gb{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 14.5px var(--f-ui);margin-bottom:6px}
+.im-pdf{flex:none;border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:999px;padding:3px 10px;font:500 12px var(--f-ui);cursor:pointer}
+.im-k{display:flex;flex-wrap:wrap;gap:6px}
+.im-k button{border:0;background:var(--chip);color:var(--fg);border-radius:8px;padding:5px 10px;font:500 14px var(--f-title);cursor:pointer}
+.im-yol{font-size:12.5px;color:var(--muted)}
+.im-l{font:400 13px var(--f-ui);color:var(--muted)}
 .sonuc .yol{font-size:12px;color:var(--muted)}
 .sonuc .t{font:500 15.5px var(--f-title)}
 .bos{color:var(--muted);padding:28px 4px;text-align:center}
@@ -999,16 +1011,18 @@ async function konuCiz(m){
   const ACK={konu:'Oklarla dal dal açın: Ana konu › Alt konu › Ara dal › Konu › Madde › Eser › Bölüm › Atıf. Sağdaki gri sayı o daldaki atıf sayısı, koyu sayı RNK sayfasıdır. "Git" o bölümü İçindekiler\'de açar.'};
   const PH={konu:'Konu, madde veya terim ara (ör. ihlas, zerre, kıyamet)',atif:'Atıf ara (ör. Onuncu Söz, haşir, Meyve)',sual:'Sual ara',ayet:'Sure veya âyet ara'};
   m.innerHTML=sec+`<input id="konuAra" class="ara konuara" type="search" placeholder="${PH[FIH]||'Ara'}">
-    <p class="aciklama">${esc(FIH==='konu'?ACK.konu:(FV[FIH].aciklama||''))}</p><div id="konuSonuc"></div>`;
+    <p class="aciklama">${esc(FIH==='konu'?ACK.konu:(FV[FIH].aciklama||''))}</p><div id="konuSonuc"></div>${FIH==='istilah'?'<div id="imBolum"></div>':''}`;
   m.querySelectorAll('.fihsec button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.sorular){sekmeSec('soru');return}FIH=b.dataset.f;sakla('fih',FIH);bilgiCiz();konuCiz(m)}));
   const ul=document.createElement('ul');ul.className='agac';
   aktifAgac().forEach(n=>ul.appendChild(dugum(n,1)));
+  if(FIH==='istilah'){imCiz();m.insertAdjacentHTML('beforeend','<h3 class="im-bas">Kelâmî ıstılah ağacı</h3>')}
   m.appendChild(ul);
   $('#konuAra').addEventListener('input',konuAra);
 }
 function konuAra(){
   const q=kat($('#konuAra').value),out=$('#konuSonuc');out.innerHTML='';
   if(q.length<2)return;
+  if(FIH==='istilah'&&IM)imAra(q,out);
   const r=[],yol=n=>{const z=[];for(let p=n.p;p;p=p.p)z.unshift(p.t);return z.join(' › ')};
   (function gez(n){
     if(!n.t){}
@@ -1025,6 +1039,52 @@ function konuAra(){
     const f=()=>{$('#konuAra').value='';out.innerHTML='';goster(h)};
     d.addEventListener('click',f);d.addEventListener('keydown',e=>{if(e.key==='Enter')f()});out.appendChild(d)});
   if(r.length>200)out.insertAdjacentHTML('beforeend',`<p class="bos">İlk 200 sonuç gösteriliyor (toplam ${r.length}).</p>`);
+}
+/* --- Istılah Manaları çalışmaları: Drive'daki "Nur Fihrist Istilah.json" (ıstılah çalışmalarındaki kelimeler, gruplarına göre) --- */
+const IM_DOSYA='Nur Fihrist Istilah.json';let IM=null,IM_TAZE=false;
+try{const c=JSON.parse(oku('im-veri')||'null');if(c&&c.veri)IM=c.veri}catch(e){}
+async function imTazele(){
+  if(IM_TAZE)return;IM_TAZE=true;
+  try{
+    const q=encodeURIComponent((GENEL?`'${GENEL_UYG}' in parents and `:'')+`name='${IM_DOSYA}' and trashed=false`);
+    const j=await dvApi(`files?q=${q}&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id,modifiedTime)`);const f=(j.files||[])[0];if(!f)return;
+    const c=JSON.parse(oku('im-veri')||'null');if(c&&c.t===f.modifiedTime&&c.veri){IM=c.veri;return}
+    const veri=JSON.parse(new TextDecoder().decode(await dvApi('files/'+f.id+'?alt=media',true)));if(!veri||!veri.dosya)return;
+    IM=veri;sakla('im-veri',JSON.stringify({t:f.modifiedTime,veri}));
+    if(SEKME==='konu'&&FIH==='istilah'&&$('#imBolum'))imCiz();
+  }catch(e){IM_TAZE=false}
+}
+function imKelimeler(){const l=[];(IM&&IM.dosya||[]).forEach((d,di)=>(d.grup||[]).forEach((g,gi)=>(g.kelime||[]).forEach((k,ki)=>l.push({d,g,k,id:di+'.'+gi+'.'+ki}))));return l}
+function imCiz(){
+  const b=$('#imBolum');if(!b)return;
+  if(!IM){b.innerHTML='';if(dvGA()||GENEL)imTazele();return}
+  imTazele();
+  const D=IM.dosya||[];if(!D.length){b.innerHTML='';return}
+  const say=imKelimeler().length;
+  b.innerHTML=`<h3 class="im-bas">Istılah Manaları çalışmaları <small>${D.length} çalışma · ${say} kelime</small></h3>`+D.map((d,di)=>`<details class="im-d"${di===0?' open':''}><summary><span>${esc(d.ad)}</span><small>${(d.grup||[]).length} başlık</small></summary>
+    ${(d.grup||[]).map((g,gi)=>`<div class="im-g"><div class="im-gb"><b>${esc(g.baslik||'')}</b>${d.pdf?`<button class="im-pdf" data-d="${di}" data-s="${+g.sayfa||0}">PDF${g.sayfa?' s. '+g.sayfa:''}</button>`:''}</div>
+      <div class="im-k">${(g.kelime||[]).map((k,ki)=>`<button data-k="${di}.${gi}.${ki}">${esc(k.k)}</button>`).join('')}</div></div>`).join('')}</details>`).join('');
+  b.querySelectorAll('[data-k]').forEach(x=>x.addEventListener('click',()=>imKart(x.dataset.k)));
+  b.querySelectorAll('.im-pdf').forEach(x=>x.addEventListener('click',()=>imPdf(IM.dosya[+x.dataset.d],+x.dataset.s)));
+}
+function imKart(id){
+  const r=imKelimeler().find(x=>x.id===id);if(!r)return;const {d,g,k}=r;
+  const sat=(a,v)=>v&&(!Array.isArray(v)||v.length)?`<p><b>${a}:</b> ${esc(Array.isArray(v)?v.join(', '):v)}</p>`:'';
+  bilgiAc(k.k,`<p class="im-yol">${esc(d.ad)} › ${esc(g.baslik||'')}</p>${sat('Lügat',k.lugat)}${sat('Risale\'deki kullanımı',k.kullanim)}${sat('Ayıran',k.ayiran)}${sat('Yer',k.yer)}${sat('Zıddı',k.zit)}
+    ${(g.kelime||[]).length>1?`<p><b>Aynı başlıkta:</b> ${g.kelime.filter(x=>x!==k).map(x=>esc(x.k)).join(', ')}</p>`:''}
+    ${d.pdf?`<p><button class="ay-dug" id="imPdfAc">PDF'te aç${g.sayfa?' (s. '+g.sayfa+')':''}</button></p>`:''}`);
+  const pb=$('#imPdfAc');if(pb)pb.addEventListener('click',()=>{kartKapat();imPdf(d,+g.sayfa||0)});
+}
+async function imPdf(d,sf){
+  await dvAc({id:d.pdf,a:d.ad+'.pdf',m:'application/pdf',u:'',b:0,t:''});
+  if(sf>1&&DVP&&DVP.sayfa&&DVP.sayfa[sf-1])$('#dvGovde').scrollTop=DVP.sayfa[sf-1].c.offsetTop;
+}
+function imAra(q,out){
+  const r=imKelimeler().filter(({g,k})=>[k.k,k.lugat,k.kullanim,k.ayiran,g.baslik,(k.zit||[]).join(' ')].some(v=>v&&kat(String(v)).includes(q)));
+  r.sort((a,b)=>(kat(a.k.k).startsWith(q)?0:1)-(kat(b.k.k).startsWith(q)?0:1));
+  r.slice(0,100).forEach(({d,g,k,id})=>{const x=document.createElement('div');x.className='sonuc';x.tabIndex=0;
+    x.innerHTML=`<div class="yol">Istılah Manaları › ${esc(d.ad)} › ${esc(g.baslik||'')}</div><div class="t">${esc(k.k)}${k.lugat?` <span class="im-l">${esc(k.lugat.length>90?k.lugat.slice(0,85)+'…':k.lugat)}</span>`:''}</div>`;
+    x.addEventListener('click',()=>imKart(id));x.addEventListener('keydown',e=>{if(e.key==='Enter')imKart(id)});out.appendChild(x)});
 }
 async function git(e,k,geri,ek){
   if(METIN){kartKapat();if(await okurAc(e,{k,...(ek||{})}))return;}
@@ -1676,7 +1736,7 @@ basla();
 </script>
 <script>
 /* ===== Drive sekmesi: RİSALE-İ NUR klasörü, Google girişiyle canlı ===== */
-const SURUM='web4 · 28/12 19:21';
+const SURUM='web5 · 28/12 22:31';
 const DV_KOK='kok';
 /* herkese açık uygulama: yalnız bu klasörler okunur (Drive'da "bağlantıya sahip herkes görüntüleyen"), giriş yerine API anahtarı */
 const DV_ANAHTAR='AIzaSyDCXJI3MdFnRRvaMgphhTx5-SYxR3coGUc';

@@ -1,5 +1,5 @@
 // Nur Fihrist çevrimdışı önbellek
-const AD='nur-fihrist-web4-1798474877788';
+const AD='nur-fihrist-web5-1798486316760';
 const ILK=["./","index.html","manifest.webmanifest","ikon-192.png","fonts/inter-latin-400-normal.woff2","fonts/inter-latin-500-normal.woff2","fonts/inter-latin-600-normal.woff2","fonts/inter-latin-ext-400-normal.woff2","fonts/inter-latin-ext-500-normal.woff2","fonts/inter-latin-ext-600-normal.woff2","fonts/literata-latin-400-normal.woff2","fonts/literata-latin-500-normal.woff2","fonts/literata-latin-600-normal.woff2","fonts/literata-latin-700-normal.woff2","fonts/literata-latin-ext-400-normal.woff2","fonts/literata-latin-ext-500-normal.woff2","fonts/literata-latin-ext-600-normal.woff2","fonts/literata-latin-ext-700-normal.woff2","fonts/noto-naskh-arabic-arabic-400-normal.woff2","fonts/noto-naskh-arabic-arabic-500-normal.woff2","data/atif.json","data/ayet.json","data/eserler.json","data/istilah.json","data/konu.json","data/sorular.json","data/sual.json"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(AD).then(c=>c.addAll(ILK)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k!==AD).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
