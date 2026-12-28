@@ -1,0 +1,7 @@
+// Nur Fihrist çevrimdışı önbellek
+const AD='nur-fihrist-web1-1798457758276';
+const ILK=["./","index.html","manifest.webmanifest","ikon-192.png","fonts/inter-latin-400-normal.woff2","fonts/inter-latin-500-normal.woff2","fonts/inter-latin-600-normal.woff2","fonts/inter-latin-ext-400-normal.woff2","fonts/inter-latin-ext-500-normal.woff2","fonts/inter-latin-ext-600-normal.woff2","fonts/literata-latin-400-normal.woff2","fonts/literata-latin-500-normal.woff2","fonts/literata-latin-600-normal.woff2","fonts/literata-latin-700-normal.woff2","fonts/literata-latin-ext-400-normal.woff2","fonts/literata-latin-ext-500-normal.woff2","fonts/literata-latin-ext-600-normal.woff2","fonts/literata-latin-ext-700-normal.woff2","fonts/noto-naskh-arabic-arabic-400-normal.woff2","fonts/noto-naskh-arabic-arabic-500-normal.woff2","data/atif.json","data/ayet.json","data/eserler.json","data/istilah.json","data/konu.json","data/sorular.json","data/sual.json"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(AD).then(c=>c.addAll(ILK)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k!==AD).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  e.respondWith(caches.open(AD).then(async c=>{const r=await c.match(e.request,{ignoreSearch:true});if(r)return r;const y=await fetch(e.request);if(y.ok)c.put(e.request,y.clone());return y}))});
