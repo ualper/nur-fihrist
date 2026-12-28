@@ -1629,12 +1629,12 @@ basla();
 </script>
 <script>
 /* ===== Drive sekmesi: RİSALE-İ NUR klasörü, Google girişiyle canlı ===== */
-const SURUM='web1 · 28/12 14:35';
+const SURUM='web2 · 28/12 18:16';
 const DV_KOK='kok';
 /* herkese açık uygulama: yalnız bu klasörler okunur (Drive'da "bağlantıya sahip herkes görüntüleyen"), giriş yerine API anahtarı */
-const DV_ANAHTAR='';
+const DV_ANAHTAR='AIzaSyDCXJI3MdFnRRvaMgphhTx5-SYxR3coGUc';
 const GENEL_UYG='1xs4vqZ-EMqLew3BG9dRlz1ZPb4WTvutC';   // NUR FİHRİST UYGULAMA - herkese açık: metin parçaları ve APK
-const GENEL_KOK=[['1-J3s_atxQUYXHv85loaUDT9DL7g3X799','Talebe Ders PDF'],['1p4I1WZ67T9Cl9RQvek2pWZYO9JvkPrEa','DERLEMELER'],['1dyFBVPlS_E7Bpf-1_F5NdQHHsQGe8u9J','RİSALE-İ NUR KONU ÇALIŞMALARI']];               // My Drive › RİSALE-İ NUR
+const GENEL_KOK=[['1-J3s_atxQUYXHv85loaUDT9DL7g3X799','Talebe Ders PDF'],['1p4I1WZ67T9Cl9RQvek2pWZYO9JvkPrEa','DERLEMELER'],['1dyFBVPlS_E7Bpf-1_F5NdQHHsQGe8u9J','RİSALE-İ NUR KONU ÇALIŞMALARI'],['1bDpkEXsdEWMOfeLsBrdIxQZsXKcd_f4a','Risale-i Nur MCP Çalışmaları']];   // MCP Çalışmaları: ua 2026-12-28 14:40 herkese açtı               // My Drive › RİSALE-İ NUR
 const DV_ISTEMCI='653442745595-q1sbfhoqmnf1cr5bdpj5r8d2f4p6cgn6.apps.googleusercontent.com';                         // Google Cloud › Web application Client ID
 const DV_KAPSAM=['profile','email','https://www.googleapis.com/auth/drive.readonly'];
 const DV_KLASOR='application/vnd.google-apps.folder';
@@ -2622,7 +2622,7 @@ function anaCiz(m){
   let h='';
   const son=jget('okur-son',null);
   if(son){h+=asBas('Okumaya devam')+`<button class="as-kart as-devam" id="asDevam"><span class="kap">${esc(eserAd(son.e).slice(0,1))}</span><span style="flex:1;min-width:0"><div class="t">${esc(eserAd(son.e))}</div><div class="a">s. ${son.s}'de kaldınız${son.yol?' · '+esc(String(son.yol).split(' › ').slice(-1)[0]):''}</div></span>${ik('ok',18)}</button>`}
-  const dl=tumDersler().filter(d=>d.o.t).sort((p,q)=>q.o.t.localeCompare(p.o.t)).slice(0,4);
+  const gor=new Set(),dl=tumDersler().filter(d=>d.o.t).sort((p,q)=>q.o.t.localeCompare(p.o.t)).filter(d=>{const k=kat(d.ad);if(gor.has(k))return false;gor.add(k);return true}).slice(0,4);   // MÜZAKERE DERSLERİ kopyaları bir kez
   h+=asBas('Yeni eklenen dersler','<button id="asTum">Tümü</button>');
   if(dl.length)h+=`<div class="as-yeni">${dl.map((d,i)=>`<button class="as-kart" data-i="${i}" style="--yr:${ynRenk(d.y)}"><span class="rz">${esc(d.y)}</span><span class="t">${esc(d.ad)}</span><span class="a">${new Date(d.o.t).toLocaleDateString('tr-TR')}${DV.cep&&DV.cep.has(d.o.id)?' · telefonda':''}</span></button>`).join('')}</div>`;
   else h+=`<p class="dv-bos" style="margin:0">${DV.yukleniyor?'Ders listesi iniyor…':(GENEL?'Ders listesi internet bağlantısı olunca kendiliğinden iner.':'Ders listesi Drive girişinden sonra gelir.')}</p>`;
