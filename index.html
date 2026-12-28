@@ -622,7 +622,7 @@ body.ayarda .altmenu{display:none}
     <div class="ust-sat">
     <div class="sayfa-bas"><h1><span id="sbBas">Nur Fihrist</span><button class="bil-btn" id="sbBilgi" aria-label="Bu sayfa nedir?">i</button></h1><div id="sbAlt">Risale-i Nur okuma ve ders kütüphanesi</div></div>
     <button class="tema-btn" id="temaBtn" aria-label="Karanlık temaya geç" hidden></button>
-    <button class="tema-btn" id="ayarBtn" aria-label="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    <button class="tema-btn" id="ayarBtn" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <label class="secici" for="eser">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h3v18H4zM8.5 3h3v18h-3zM13 4.2l2.9-.8 4.6 17.1-2.9.8z"/></svg>
@@ -1676,7 +1676,7 @@ basla();
 </script>
 <script>
 /* ===== Drive sekmesi: RİSALE-İ NUR klasörü, Google girişiyle canlı ===== */
-const SURUM='web3 · 28/12 19:04';
+const SURUM='web4 · 28/12 19:21';
 const DV_KOK='kok';
 /* herkese açık uygulama: yalnız bu klasörler okunur (Drive'da "bağlantıya sahip herkes görüntüleyen"), giriş yerine API anahtarı */
 const DV_ANAHTAR='AIzaSyDCXJI3MdFnRRvaMgphhTx5-SYxR3coGUc';
@@ -2446,7 +2446,9 @@ function guncelBant(){
   b.innerHTML=`<span>Yeni sürüm <b>${GUNCEL.no}</b> hazır${GUNCEL.b?' ('+(GUNCEL.b/1048576).toFixed(1)+' MB)':''}</span><button class="g-kur">Güncelle</button><button class="g-gec" aria-label="Sonra">✕</button>`;
   b.querySelector('.g-gec').onclick=()=>{sessionStorage.setItem('guncel-gec',String(GUNCEL.no));b.remove()};
   b.querySelector('.g-kur').onclick=async e=>{const k=e.target;k.disabled=true;k.textContent='İniyor…';
-    try{if(!DV.token)await dvGiris(true);await YEREL().apkKur(GENEL?{url:'https://www.googleapis.com/drive/v3/files/'+GUNCEL.id+'?alt=media&key='+DV_ANAHTAR}:{url:'https://www.googleapis.com/drive/v3/files/'+GUNCEL.id+'?alt=media',token:DV.token});k.textContent='Kurulum açıldı'}
+    try{if(!DV.token)await dvGiris(true);await YEREL().apkKur(GENEL?{url:'https://www.googleapis.com/drive/v3/files/'+GUNCEL.id+'?alt=media&key='+DV_ANAHTAR}:{url:'https://www.googleapis.com/drive/v3/files/'+GUNCEL.id+'?alt=media',token:DV.token});k.textContent='Kurulum açıldı';
+      /* kurulum ekranı kapanır ya da izin ekranından dönülürse düğme yeniden basılabilir olur */
+      setTimeout(()=>{k.disabled=false;k.textContent='Tekrar kur'},4000)}
     catch(x){k.disabled=false;k.textContent='Güncelle';
       if(String(x&&(x.code||x.message)).includes('IZIN'))bildir('Açılan ekranda "Bu kaynaktan izin ver"i açıp geri dönün, sonra yeniden Güncelle\'ye basın.',7000);
       else bildir('İndirilemedi: '+((x&&x.message)||x),4000)}};
