@@ -1737,7 +1737,7 @@ basla();
 </script>
 <script>
 /* ===== Drive sekmesi: RİSALE-İ NUR klasörü, Google girişiyle canlı ===== */
-const SURUM='web6 · 28/12 22:37';
+const SURUM='web7 · 30/12 11:11';
 const DV_KOK='kok';
 /* herkese açık uygulama: yalnız bu klasörler okunur (Drive'da "bağlantıya sahip herkes görüntüleyen"), giriş yerine API anahtarı */
 const DV_ANAHTAR='AIzaSyDCXJI3MdFnRRvaMgphhTx5-SYxR3coGUc';
@@ -2454,7 +2454,7 @@ $('#dvArti').addEventListener('click',()=>dvBuyut(1.25));
 $('#dvEksi').addEventListener('click',()=>dvBuyut(0.8));
 $('#dvMod').addEventListener('click',()=>{if(!DVP||DVP.tur!=='pdf')return;const y=dvKonum();sakla('dv-mod',dvMod()==='metin'?'sayfa':'metin');dvPdfGoster(y)});
 // açılışta sessiz Google girişi: Drive listesi ve Risale metni (lügat, meal) kendiliğinden gelsin
-setTimeout(()=>{if(dvGA()&&!DV_ISTEMCI.startsWith('BURAYA')&&!DV.token){DV._denendi=true;dvGiris(true).then(()=>{bandCiz();if(SEKME==='drive'||SEKME==='yon'){dvTara();ciz()}}).catch(()=>bandCiz())}},800);
+setTimeout(()=>{if(dvGA()&&!DV_ISTEMCI.startsWith('BURAYA')&&!DV.token){DV._denendi=true;dvGiris(true).then(()=>{bandCiz();if(SEKME==='drive'||SEKME==='yon'||SEKME==='ana'){dvTara().then(()=>{if(SEKME==='ana')ciz()});ciz()}}).catch(()=>bandCiz())}},800);
 </script>
 <script>
 /* ===== 2026-12-18: Drive'dan veri (müzakere, atıf, takip), güncelleme, çevrimdışı dosya, okumaya devam,
@@ -2728,7 +2728,9 @@ function asBas(t,sag){return `<div class="as-bas"><h2>${t}</h2>${sag||''}</div>`
 /* --- Ana Sayfa --- */
 function anaCiz(m){
   if(!DV.ogeler){const c=dvJ('dv-agac',null);if(c&&c.o){DV.ogeler=c.o;DV.zaman=c.z}}
-  if(DV.token&&!DV.ogeler&&!DV.yukleniyor&&!DV._anaTarandi){DV._anaTarandi=true;dvTara().then(()=>{if(SEKME==='ana')ciz()}).catch(()=>{})}
+  if(!window._anaGorunur){window._anaGorunur=1;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SEKME==='ana')ciz()})}
+  // Ana Sayfa da listeyi tazeler: hiç yoksa hemen, 10 dakikadan eskiyse arka planda (yeni dersler "Yeni eklenen"e düşsün)
+  if(DV.token&&!DV.yukleniyor&&(!DV.ogeler?!DV._anaTarandi:Date.now()-Math.max(DV.zaman||0,DV.denZ||0)>600e3)){DV._anaTarandi=true;dvTara().then(()=>{if(SEKME==='ana')ciz()}).catch(()=>{})}
   let h='';
   const son=jget('okur-son',null);
   if(son){h+=asBas('Okumaya devam')+`<button class="as-kart as-devam" id="asDevam"><span class="kap">${esc(eserAd(son.e).slice(0,1))}</span><span style="flex:1;min-width:0"><div class="t">${esc(eserAd(son.e))}</div><div class="a">s. ${son.s}'de kaldınız${son.yol?' · '+esc(String(son.yol).split(' › ').slice(-1)[0]):''}</div></span>${ik('ok',18)}</button>`}
